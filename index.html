@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareAtlas — International Medical Travel Platform for India</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Manrope:wght@200;300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #ffffff;
+      --bg-hero: #514b43;
+      --bg-panel-specialty: #736a61;
+      --bg-panel-closing: #776d5e;
+      --bg-photo-load: #b9b4a9;
+      --surface-card: #f7f5f7;
+      --surface-control: #f7f6f5;
+      --surface-estimate: #f7f7f7;
+      --surface-wordmark: #f8f6f8;
+
+      --ink-primary: #292823;
+      --ink-pill: #302d27;
+      --ink-inverse: #ffffff;
+      --ink-muted-1: #92918a;
+      --ink-muted-2: #96958e;
+      --ink-muted-3: #999999;
+      --ink-muted-4: #aaaaaa;
+      --hairline: #eeeeee;
+
+      --chip-photo: rgba(255, 255, 255, 0.30);
+      --chip-city: rgba(255, 255, 255, 0.16);
+      --accent-blue: #2464eb;
+      --accent-black: #000000;
+
+      --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+
+      --radius-pill: 40px;
+      --radius-chip: 30px;
+      --radius-panel: 28px;
+      --radius-card: 24px;
+      --radius-inner: 18px;
+      --radius-badge: 8px;
+
+      --col-max: 1156px;
+      --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-weight: 400;
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* App Shell */
+    .app-header {
+      border-bottom: 1px solid var(--hairline);
+      background: var(--bg-page);
+    }
+
+    .app-header-inner {
+      max-width: var(--col-max);
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      color: var(--ink-primary);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .app-nav {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      height: 100%;
+    }
+
+    .nav-tab {
+      position: relative;
+      height: 100%;
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--ink-muted-3);
+      padding: 0 2px;
+      transition: color 180ms ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--ink-primary);
+    }
+
+    .nav-tab.is-active {
+      color: var(--ink-primary);
+    }
+
+    .nav-tab.is-active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1.5px;
+      background: var(--ink-primary);
+    }
+
+    .pill-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      background: var(--ink-pill);
+      color: var(--ink-inverse);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      transition: background 150ms ease, transform 120ms ease;
+      white-space: nowrap;
+    }
+
+    .pill-primary:hover {
+      background: var(--ink-primary);
+    }
+
+    .pill-primary:active {
+      transform: scale(0.98);
+    }
+
+    .pill-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-control);
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      transition: background 150ms ease, transform 120ms ease;
+      white-space: nowrap;
+    }
+
+    .pill-secondary:hover {
+      background: var(--hairline);
+    }
+
+    .pill-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .pill-photo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 14px;
+      border-radius: var(--radius-chip);
+      background: var(--chip-photo);
+      color: var(--ink-inverse);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background 150ms ease;
+    }
+
+    .pill-photo:hover {
+      background: rgba(255, 255, 255, 0.44);
+    }
+
+    /* Main Workspace */
+    .app-main {
+      max-width: var(--col-max);
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    .view-panel {
+      display: none;
+      animation: viewFade 280ms var(--ease-calm);
+    }
+
+    .view-panel.is-active {
+      display: block;
+    }
+
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 14px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--ink-muted-3);
+      margin-bottom: 10px;
+    }
+
+    .view-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .view-title {
+      font-family: var(--font-sans);
+      font-size: 46px;
+      line-height: 54px;
+      font-weight: 200;
+      letter-spacing: -1.8px;
+      color: var(--ink-primary);
+    }
+
+    /* Search & Filter Bar */
+    .search-box {
+      position: relative;
+      width: 300px;
+      max-width: 100%;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--ink-muted-3);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 16px 0 40px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: var(--surface-card);
+      font-size: 14px;
+      color: var(--ink-primary);
+      outline: none;
+      transition: background 150ms ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted-3);
+    }
+
+    .search-input:focus {
+      background: var(--hairline);
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .filter-chip {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: var(--radius-chip);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      transition: background 150ms ease, color 150ms ease;
+    }
+
+    .filter-chip:hover {
+      background: var(--hairline);
+    }
+
+    .filter-chip.is-active {
+      background: var(--ink-pill);
+      color: var(--ink-inverse);
+    }
+
+    /* Specialty Grid */
+    .specialty-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .specialty-card {
+      position: relative;
+      height: 340px;
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      background: var(--bg-photo-load);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px;
+      color: var(--ink-inverse);
+      text-align: left;
+    }
+
+    .specialty-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 250ms var(--ease-calm);
+    }
+
+    .specialty-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(41, 40, 35, 0.22) 0%, rgba(41, 40, 35, 0.12) 45%, rgba(41, 40, 35, 0.72) 100%);
+      pointer-events: none;
+    }
+
+    .specialty-card:hover img {
+      transform: scale(1.03);
+    }
+
+    .specialty-top,
+    .specialty-bottom {
+      position: relative;
+      z-index: 1;
+    }
+
+    .specialty-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .specialty-idx {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .specialty-name {
+      font-family: var(--font-sans);
+      font-size: 24px;
+      line-height: 28px;
+      font-weight: 300;
+      letter-spacing: -0.8px;
+      margin-bottom: 6px;
+    }
+
+    .specialty-scope {
+      font-size: 13px;
+      line-height: 19px;
+      color: rgba(255, 255, 255, 0.84);
+      margin-bottom: 16px;
+    }
+
+    .specialty-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 56px 24px;
+      text-align: center;
+      background: var(--surface-card);
+      border-radius: var(--radius-card);
+      color: var(--ink-muted-1);
+      font-size: 14px;
+    }
+
+    /* Enquiry View */
+    .enquiry-grid {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .form-panel {
+      background: var(--surface-card);
+      border-radius: var(--radius-card);
+      padding: 32px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .form-row .field {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--ink-muted-1);
+    }
+
+    .field-input,
+    .field-select,
+    .field-textarea {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-inner);
+      background: var(--bg-page);
+      padding: 12px 16px;
+      font-size: 14px;
+      color: var(--ink-primary);
+      outline: none;
+    }
+
+    .field-textarea {
+      min-height: 88px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .field-input:focus,
+    .field-select:focus,
+    .field-textarea:focus {
+      box-shadow: inset 0 0 0 1.5px var(--ink-primary);
+    }
+
+    .upload-zone {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-inner);
+      background: var(--bg-page);
+      cursor: pointer;
+    }
+
+    .upload-zone input {
+      display: none;
+    }
+
+    .upload-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--ink-muted-1);
+    }
+
+    .upload-meta svg {
+      width: 16px;
+      height: 16px;
+      color: var(--ink-primary);
+      flex-shrink: 0;
+    }
+
+    .form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .form-note {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--ink-muted-3);
+    }
+
+    .enquiry-aside {
+      position: relative;
+      height: 460px;
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      background: var(--bg-panel-specialty);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--ink-inverse);
+    }
+
+    .enquiry-aside img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .enquiry-aside::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(41, 40, 35, 0.35) 0%, rgba(41, 40, 35, 0.78) 100%);
+      pointer-events: none;
+    }
+
+    .aside-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .aside-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .aside-step {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .aside-step span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .aside-step strong {
+      font-weight: 300;
+      font-size: 16px;
+      letter-spacing: -0.3px;
+    }
+
+    .confirmation-box {
+      display: none;
+      background: var(--surface-card);
+      border-radius: var(--radius-card);
+      padding: 40px 32px;
+    }
+
+    .confirmation-box.is-visible {
+      display: block;
+    }
+
+    .confirmation-title {
+      font-size: 28px;
+      font-weight: 300;
+      letter-spacing: -1px;
+      margin: 8px 0 12px;
+    }
+
+    .confirmation-summary {
+      font-size: 14px;
+      color: var(--ink-muted-1);
+      margin-bottom: 24px;
+    }
+
+    /* Estimates View */
+    .estimate-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .control-select {
+      height: 36px;
+      padding: 0 16px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: var(--surface-card);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--ink-primary);
+      outline: none;
+    }
+
+    .currency-group {
+      display: inline-flex;
+      background: var(--surface-card);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+    }
+
+    .currency-btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      color: var(--ink-muted-1);
+      transition: background 150ms ease, color 150ms ease;
+    }
+
+    .currency-btn.is-active {
+      background: var(--ink-pill);
+      color: var(--ink-inverse);
+    }
+
+    .estimate-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .estimate-card {
+      background: var(--surface-estimate);
+      border-radius: var(--radius-card);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      transition: background 180ms ease;
+    }
+
+    .estimate-card.is-selected {
+      background: var(--surface-card);
+      box-shadow: inset 0 0 0 1.5px var(--ink-primary);
+    }
+
+    .estimate-media {
+      position: relative;
+      height: 164px;
+      border-radius: var(--radius-inner);
+      overflow: hidden;
+      background: var(--bg-photo-load);
+      margin-bottom: 20px;
+    }
+
+    .estimate-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 250ms var(--ease-calm);
+    }
+
+    .estimate-card:hover .estimate-media img {
+      transform: scale(1.03);
+    }
+
+    .city-chip {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 6px 10px;
+      border-radius: var(--radius-chip);
+      background: var(--chip-city);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--ink-inverse);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .estimate-option {
+      font-size: 21px;
+      line-height: 26px;
+      font-weight: 300;
+      letter-spacing: -0.6px;
+      margin-bottom: 4px;
+    }
+
+    .estimate-type {
+      font-size: 13px;
+      color: var(--ink-muted-1);
+      margin-bottom: 18px;
+    }
+
+    .estimate-price {
+      font-size: 30px;
+      line-height: 34px;
+      font-weight: 200;
+      letter-spacing: -1.2px;
+      color: var(--ink-primary);
+      margin-bottom: 20px;
+    }
+
+    .estimate-rows {
+      list-style: none;
+      margin-bottom: 24px;
+    }
+
+    .estimate-rows li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-top: 1px solid var(--hairline);
+      font-size: 13px;
+    }
+
+    .estimate-rows li span:first-child {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--ink-muted-3);
+    }
+
+    .estimate-actions {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .estimate-actions .pill-primary {
+      flex: 1;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .specialty-grid,
+      .estimate-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .enquiry-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .enquiry-aside {
+        height: 280px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app-header-inner {
+        height: auto;
+        padding: 14px 16px;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .app-nav {
+        order: 3;
+        width: 100%;
+        gap: 20px;
+        padding-top: 8px;
+        border-top: 1px solid var(--hairline);
+      }
+
+      .nav-tab {
+        height: 36px;
+      }
+
+      .app-main {
+        padding: 32px 16px 64px;
+      }
+
+      .view-title {
+        font-size: 34px;
+        line-height: 40px;
+        letter-spacing: -1.2px;
+      }
+
+      .search-box {
+        width: 100%;
+      }
+
+      .specialty-grid,
+      .estimate-grid,
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .form-panel {
+        padding: 24px 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <a href="#specialties" class="brand" data-nav="specialties">CareAtlas</a>
+      <nav class="app-nav" aria-label="Primary workspace">
+        <button type="button" class="nav-tab is-active" data-nav="specialties">Specialties</button>
+        <button type="button" class="nav-tab" data-nav="enquiry">Enquiry</button>
+        <button type="button" class="nav-tab" data-nav="estimates">Estimates</button>
+      </nav>
+      <button type="button" class="pill-primary" data-nav="enquiry">New Enquiry</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- VIEW 1: SPECIALTY DISCOVERY -->
+    <section id="view-specialties" class="view-panel is-active" aria-labelledby="heading-specialties">
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">All Specialties · India</p>
+          <h1 id="heading-specialties" class="view-title">Find a Specialty</h1>
+        </div>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+          </svg>
+          <input type="search" id="specialty-search" class="search-input" placeholder="Search specialty or procedure…" aria-label="Search specialties">
+        </div>
+      </div>
+
+      <div class="filter-row" role="tablist" aria-label="Filter by category">
+        <button type="button" class="filter-chip is-active" data-cat="all">All</button>
+        <button type="button" class="filter-chip" data-cat="cardiac">Cardiology</button>
+        <button type="button" class="filter-chip" data-cat="oncology">Oncology</button>
+        <button type="button" class="filter-chip" data-cat="neuro">Neurology</button>
+        <button type="button" class="filter-chip" data-cat="ortho">Orthopedics</button>
+        <button type="button" class="filter-chip" data-cat="transplant">Transplant</button>
+        <button type="button" class="filter-chip" data-cat="multi">Multi-Specialty</button>
+      </div>
+
+      <div class="specialty-grid" id="specialty-grid">
+        <article class="specialty-card" data-category="cardiac" data-name="Cardiology" data-keywords="cardiology heart bypass valve angioplasty cardiac">
+          <img src="https://images.tryjuice.ai/assets/gen_bDO8UwW5vrpm3kY-jkbFLI10/0.jpg" alt="Doctor in white coat reviewing patient chart on a tablet in a hospital corridor" data-img="2">
+          <div class="specialty-top">
+            <span class="specialty-idx">01</span>
+          </div>
+          <div class="specialty-bottom">
+            <h2 class="specialty-name">Cardiology</h2>
+            <p class="specialty-scope">Bypass, valve repair, angioplasty</p>
+            <div class="specialty-actions">
+              <button type="button" class="pill-photo" data-action="enquire" data-specialty="Cardiology">Enquire</button>
+              <button type="button" class="pill-photo" data-action="compare" data-specialty="Cardiology">Estimates</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="specialty-card" data-category="oncology" data-name="Oncology" data-keywords="oncology cancer chemotherapy radiation surgical tumor">
+          <img src="https://images.tryjuice.ai/assets/gen_bDO8UwW5vrpm3kY-jkbFLI10/1.jpg" alt="Doctor in a sunlit consultation room speaking with a seated couple" data-img="10">
+          <div class="specialty-top">
+            <span class="specialty-idx">02</span>
+          </div>
+          <div class="specialty-bottom">
+            <h2 class="specialty-name">Oncology</h2>
+            <p class="specialty-scope">Medical, surgical &amp; radiation care</p>
+            <div class="specialty-actions">
+              <button type="button" class="pill-photo" data-action="enquire" data-specialty="Oncology">Enquire</button>
+              <button type="button" class="pill-photo" data-action="compare" data-specialty="Oncology">Estimates</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="specialty-card" data-category="neuro" data-name="Neurology" data-keywords="neurology brain spine neurosurgery stroke">
+          <img src="https://images.tryjuice.ai/assets/gen_bDO8UwW5vrpm3kY-jkbFLI10/2.jpg" alt="Surgeon in green scrubs working at a console in a modern operating room" data-img="12">
+          <div class="specialty-top">
+            <span class="specialty-idx">03</span>
+          </div>
+          <div class="specialty-bottom">
+            <h2 class="specialty-name">Neurology</h2>
+            <p class="specialty-scope">Brain, spine &amp; neurosurgery</p>
+            <div class="specialty-actions">
+              <button type="button" class="pill-photo" data-action="enquire" data-specialty="Neurology">Enquire</button>
+              <button type="button" class="pill-photo" data-action="compare" data-specialty="Neurology">Estimates</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="specialty-card" data-category="ortho" data-name="Orthopedics" data-keywords="orthopedics knee hip joint replacement spine sports">
+          <img src="https://images.tryjuice.ai/assets/gen_bDO8UwW5vrpm3kY-jkbFLI10/3.jpg" alt="Close clinical view of a specialist examining a patient shoulder" data-img="5">
+          <div class="specialty-top">
+            <span class="specialty-idx">04</span>
+          </div>
+          <div class="specialty-bottom">
+            <h2 class="specialty-name">Orthopedics</h2>
+            <p class="specialty-scope">Joint replacement &amp; spine care</p>
+            <div class="specialty-actions">
+              <button type="button" class="pill-photo" data-action="enquire" data-specialty="Orthopedics">Enquire</button>
+              <button type="button" class="pill-photo" data-action="compare" data-specialty="Orthopedics">Estimates</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="specialty-card" data-category="transplant" data-name="Organ Transplant" data-keywords="transplant liver kidney bone marrow renal">
+          <img src="https://images.tryjuice.ai/assets/gen_bDO8UwW5vrpm3kY-jkbFLI10/4.jpg" alt="Bright glass hospital corridor with a doctor walking beside a patient" data-img="11">
+          <div class="specialty-top">
+            <span class="specialty-idx">05</span>
+          </div>
+          <div class="specialty-bottom">
+            <h2 class="specialty-name">Organ Transplant</h2>
+            <p class="specialty-scope">Liver, kidney &amp; bone marrow</p>
+            <div class="specialty-actions">
+              <button type="button" class="pill-photo" data-action="enquire" data-specialty="Organ Transplant">Enquire</button>
+              <button type="button" class="pill-photo" data-action="compare" data-specialty="Organ Transplant">Estimates</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="specialty-card" data-category="multi" data-name="Multi-Specialty" data-keywords="multi specialty urology ivf dental ophthalmology diagnostics">
+          <img src="https://images.tryjuice.ai/assets/gen_bDO8UwW5vrpm3kY-jkbFLI10/5.jpg" alt="Doctor in white coat speaking across a desk with a patient" data-img="7">
+          <div class="specialty-top">
+            <span class="specialty-idx">06</span>
+          </div>
+          <div class="specialty-bottom">
+            <h2 class="specialty-name">Multi-Specialty</h2>
+            <p class="specialty-scope">Urology, fertility, dental &amp; diagnostics</p>
+            <div class="specialty-actions">
+              <button type="button" class="pill-photo" data-action="enquire" data-specialty="Multi-Specialty">Enquire</button>
+              <button type="button" class="pill-photo" data-action="compare" data-specialty="Multi-Specialty">Estimates</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ENQUIRY INTAKE -->
+    <p><a href="plan.html#enquiry">Browse all specialties or request help with another case →</a></p></main><script>
+let category='all'; const search=document.querySelector('#specialty-search');function filter(){for(const card of document.querySelectorAll('.specialty-card')){card.style.display=(category==='all'||card.dataset.category===category)&&card.dataset.keywords.includes(search.value.trim().toLowerCase())?'':'none'}}
+search.oninput=filter;for(const chip of document.querySelectorAll('[data-cat]'))chip.onclick=()=>{category=chip.dataset.cat;document.querySelector('.filter-chip.is-active').classList.remove('is-active');chip.classList.add('is-active');filter()};
+for(const btn of document.querySelectorAll('[data-action],[data-nav]'))btn.onclick=()=>{const dest=btn.dataset.action||btn.dataset.nav;if(dest!=='specialties')location.href='plan.html?specialty='+encodeURIComponent(btn.dataset.specialty||'')+(['estimates','compare'].includes(dest)?'#compare':'#enquiry')};
+</script></body></html>
