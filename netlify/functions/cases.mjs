@@ -10,8 +10,10 @@ export default async function(request){
    const data=await links.get(hash(share).toString("hex"),{type:"json"});
    return data && Date.now()<data.expires?reply(data):reply("Link expired or unavailable",404);
  }
- const secret=process.env.COORDINATOR_PASSWORD;
- if(!secret || !timingSafeEqual(hash(request.headers.get("authorization")||""),hash("Bearer "+secret)))return reply("Coordinator sign-in required",401);
+ const verifier=process.env.COORDINATOR_PASSWORD_HASH || "";
+ const authorization=request.headers.get("authorization") || "";
+ if(!/^[a-f0-9]{64}$/.test(verifier) || !authorization.startsWith("Bearer ") ||
+    !timingSafeEqual(hash(authorization.slice(7)),Buffer.from(verifier,"hex")))return reply("Coordinator sign-in required",401);
  const cases=getStore({name:"enquiries",consistency:"strong"}), updates=getStore({name:"case-updates",consistency:"strong"});
  if(request.method==="GET"){
   const {blobs}=await cases.list();
